@@ -44,7 +44,6 @@ module org.jboss.shrinkwrap.impl.base {
 
     // Required modules
     requires java.logging;
-    requires java.activation;
 
     // Service provider for NIO.2 FileSystem
     provides java.nio.file.spi.FileSystemProvider
