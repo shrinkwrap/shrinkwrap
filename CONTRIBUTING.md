@@ -37,7 +37,7 @@ You will need:
 
 * JDK 11 or later
 * Git
-* Maven 3.6.3 or later
+* Maven 3.6.3 or later (not required when using the Maven Wrapper)
 * An [IDE](https://en.wikipedia.org/wiki/Comparison_of_integrated_development_environments#Java)
 (e.g., [IntelliJ IDEA](https://www.jetbrains.com/idea/download/), [Eclipse](https://www.eclipse.org/downloads/), etc.)
 
@@ -52,6 +52,18 @@ git remote add upstream https://github.com/shrinkwrap/shrinkwrap
 To build `shrinkwrap` run:
 ```bash
 mvn clean install
+```
+
+Alternatively, use the Maven Wrapper, which downloads and runs the Maven version configured for this project:
+
+On Linux or macOS:
+```bash
+./mvnw clean install
+```
+
+On Windows:
+```bat
+mvnw.cmd clean install
 ```
 
 To skip the tests, use:
