@@ -25,10 +25,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.PrintWriter;
-
-import javax.activation.FileTypeMap;
-import javax.activation.MimeType;
-import javax.activation.MimeTypeParseException;
+import java.nio.file.Files;
 
 /**
  * The TarArchive class implements the concept of a tar archive. A tar archive is a series of entries, each of which
@@ -453,28 +450,18 @@ public class TarArchive {
                 FileOutputStream out = new FileOutputStream(destFile);
 
                 if (this.asciiTranslate) {
-                    MimeType mime = null;
-                    String contentType = null;
+                    String contentType = probeContentType(destFile);
 
-                    try {
-                        contentType = FileTypeMap.getDefaultFileTypeMap().getContentType(destFile);
-
-                        mime = new MimeType(contentType);
-
-                        if (mime.getPrimaryType().equalsIgnoreCase("text")) {
+                    if (isTextContentType(contentType)) {
+                        asciiTrans = true;
+                    } else if (this.transTyper != null) {
+                        if (this.transTyper.isAsciiFile(entry.getName())) {
                             asciiTrans = true;
-                        } else if (this.transTyper != null) {
-                            if (this.transTyper.isAsciiFile(entry.getName())) {
-                                asciiTrans = true;
-                            }
                         }
-                    } catch (MimeTypeParseException ignored) {
                     }
 
                     if (this.debug) {
-                        assert mime != null;
-                        System.err.println("EXTRACT TRANS? '" + asciiTrans + "'  ContentType='" + contentType
-                            + "'  PrimaryType='" + mime.getPrimaryType() + "'");
+                        System.err.println("EXTRACT TRANS? '" + asciiTrans + "'  ContentType='" + contentType + "'");
                     }
                 }
 
@@ -546,29 +533,18 @@ public class TarArchive {
         }
 
         if (this.asciiTranslate && !entry.isDirectory()) {
-            MimeType mime = null;
-            String contentType = null;
+            String contentType = probeContentType(eFile);
 
-            try {
-                contentType = FileTypeMap.getDefaultFileTypeMap().getContentType(eFile);
-
-                mime = new MimeType(contentType);
-
-                if (mime.getPrimaryType().equalsIgnoreCase("text")) {
+            if (isTextContentType(contentType)) {
+                asciiTrans = true;
+            } else if (this.transTyper != null) {
+                if (this.transTyper.isAsciiFile(eFile)) {
                     asciiTrans = true;
-                } else if (this.transTyper != null) {
-                    if (this.transTyper.isAsciiFile(eFile)) {
-                        asciiTrans = true;
-                    }
                 }
-            } catch (MimeTypeParseException ex) {
-                // IGNORE THIS ERROR...
             }
 
             if (this.debug) {
-                assert mime != null;
-                System.err.println("CREATE TRANS? '" + asciiTrans + "'  ContentType='" + contentType
-                    + "'  PrimaryType='" + mime.getPrimaryType() + "'");
+                System.err.println("CREATE TRANS? '" + asciiTrans + "'  ContentType='" + contentType + "'");
             }
 
             if (asciiTrans) {
@@ -649,6 +625,30 @@ public class TarArchive {
 
             this.tarOut.closeEntry();
         }
+    }
+
+    /**
+     * Determines the content type of the given file.
+     *
+     * @param file the file to probe
+     * @return the content type, or {@code null} if it cannot be determined
+     */
+    private static String probeContentType(File file) {
+        try {
+            return Files.probeContentType(file.toPath());
+        } catch (IOException ignored) {
+            return null;
+        }
+    }
+
+    /**
+     * Determines whether the given content type denotes a text file, i.e. its primary type is {@code text}.
+     *
+     * @param contentType the content type, may be {@code null}
+     * @return {@code true} if the content type denotes a text file
+     */
+    private static boolean isTextContentType(String contentType) {
+        return contentType != null && contentType.regionMatches(true, 0, "text/", 0, 5);
     }
 
 }
